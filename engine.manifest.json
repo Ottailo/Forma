@@ -1,0 +1,47 @@
+{
+  "name": "Forma",
+  "package": "@ottailo/forma",
+  "version": "1.1.0",
+  "description": "Executable UI design engine with curated token presets, GPU-only motion primitives, static CSS/JSX scanner, token diffing, and 14-check Playwright anti-slop audit gate.",
+  "personal_use": true,
+  "runtime": "node",
+  "entry": "bin/forma.mjs",
+  "testCmd": "node --test tests/forma.test.mjs",
+  "pinnedSources": [
+    {
+      "name": "heydamir-unslop",
+      "repo": "Repos/heydamir-unslop",
+      "url": "https://github.com/heydamir/unslop.git",
+      "sha": "86c7e48",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "impeccable",
+      "repo": "Repos/impeccable",
+      "url": "https://github.com/pbakaus/impeccable.git",
+      "sha": "4216d6b1d",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "emilkowalski-skills",
+      "repo": "Repos/emilkowalski-skills",
+      "url": "https://github.com/emilkowalski/skills.git",
+      "sha": "3ee2f06",
+      "license": "MIT"
+    },
+    {
+      "name": "taste-skill",
+      "repo": "Repos/taste-skill",
+      "url": "https://github.com/Leonxlnx/taste-skill.git",
+      "sha": "033b4aa",
+      "license": "MIT"
+    },
+    {
+      "name": "web-animation-skills",
+      "repo": "Repos/web-animation-skills",
+      "url": "https://github.com/iart-ai/web-animation-skills.git",
+      "sha": "4aeef54",
+      "license": "MIT"
+    }
+  ]
+}

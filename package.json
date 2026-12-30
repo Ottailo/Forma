@@ -1,0 +1,12 @@
+{
+  "name": "@ottailo/forma",
+  "version": "1.0.0",
+  "description": "Ottailo Forma UI design engine: curated token presets, GPU-only motion primitives, and 14-check Playwright anti-slop audit CLI.",
+  "type": "module",
+  "bin": {
+    "forma": "./bin/forma.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/forma.test.mjs"
+  }
+}

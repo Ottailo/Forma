@@ -1,0 +1,66 @@
+:root {
+  /* Surface & Ink Ramp (Obsidian Instrument) */
+  --bg-page: #0a0d12;
+  --bg-surface: #11161f;
+  --bg-raised: #1a212e;
+  --border-hairline: rgba(238, 240, 245, 0.09);
+  --border-strong: rgba(238, 240, 245, 0.2);
+
+  --ink-primary: #eef0f5;
+  --ink-secondary: #a8b0c0;
+  --ink-muted: #7c8598;
+
+  /* Single Accent (<=5% screen area, >=4.5:1 contrast with #0a0d12) */
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-ink: #0a0d12;
+
+  /* Typography */
+  --font-sans: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
+
+  /* 4px Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* Nested Radii */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+  --radius-inner: 8px;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

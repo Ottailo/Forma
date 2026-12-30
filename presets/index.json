@@ -1,0 +1,35 @@
+{
+  "presets": [
+    {
+      "name": "editorial-paper",
+      "mode": "Persuade / Read",
+      "description": "Warm archival paper (#F5F2EB) with deep ink (#15181C), restrained pine accent, 4px grid, nested radii, and Emil Kowalski ease-out motion.",
+      "file": "presets/editorial-paper.css"
+    },
+    {
+      "name": "obsidian-instrument",
+      "mode": "Operate / Experience",
+      "description": "Deep carbon obsidian (#0A0D12) with elevated slate (#11161F), crisp cyan accent (<=5%), hairline borders, and zero neon glow.",
+      "file": "presets/obsidian-instrument.css"
+    },
+    {
+      "name": "swiss-grid",
+      "mode": "Persuade / Portfolio",
+      "description": "High-contrast architectural off-white (#FAFAFA) with crisp graphite rules, vermilion accent, and tight Swiss typographic hierarchy.",
+      "file": "presets/swiss-grid.css"
+    },
+    {
+      "name": "quiet-studio",
+      "mode": "Operate / Persuade",
+      "description": "Cool neutral studio (#F7F8FA) with crisp white surfaces, 8% hairline borders, and understated Apple/Kowalski micro-interactions.",
+      "file": "presets/quiet-studio.css"
+    }
+  ],
+  "templates": [
+    {
+      "name": "motion-primitives",
+      "description": "GPU-only Framer Motion easing curves (EASE_OUT_EXPO, EASE_OUT_QUINT), snappy springs, and reduced-motion-safe reveal helpers.",
+      "files": ["motion-primitives.js"]
+    }
+  ]
+}

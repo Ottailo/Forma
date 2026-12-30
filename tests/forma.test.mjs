@@ -13,13 +13,13 @@ const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.resolve(__dirname, "../bin/forma.mjs");
 
-test("list returns presets, templates, and 14 audit checks", () => {
+test("list returns presets, templates, and 16 audit checks", () => {
   const out = execFileSync(process.execPath, [CLI, "list"], { encoding: "utf8" });
   const data = JSON.parse(out);
   assert.equal(data.engine, "@ottailo/forma");
   assert.equal(data.presets.length, 4);
   assert.equal(data.templates.length, 1);
-  assert.equal(data.auditChecks.length, 14);
+  assert.equal(data.auditChecks.length, 16);
 });
 
 test("preset writes CSS token file", () => {
@@ -177,6 +177,49 @@ test("audit distinguishes sloppy HTML from clean HTML", async () => {
     assert.ok(fs.existsSync(path.join(tmpDir, "clean", "mobile.png")));
   } finally {
     server.close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("forma check-css catches design-taste anti-slop rules (scale-0, gradient-text, outline-none, ghost-card)", async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "forma-taste-"));
+  const badCss = path.join(tmpDir, "bad.css");
+  const badHtml = path.join(tmpDir, "bad.html");
+  fs.writeFileSync(
+    badCss,
+    ".btn:focus { outline: none; }\n" +
+      ".hero { background-clip: text; transform: scale(0); z-index: 9999; }\n" +
+      ".card { border: 1px solid #ccc; box-shadow: 0 4px 24px rgba(0,0,0,0.1); border-radius: 28px; border-left: 4px solid red; }\n" +
+      ".crisp { border: 1px solid #ccc; box-shadow: 0 8px 12px rgba(0,0,0,0.2); }\n",
+    "utf8"
+  );
+  fs.writeFileSync(badHtml, "<p>Hello &mdash; world</p><script>window.addEventListener('scroll', () => {});</script>", "utf8");
+
+  try {
+    let stdout = "";
+    try {
+      const res = await execFileAsync(process.execPath, [CLI, "check-css", tmpDir], { encoding: "utf8" });
+      stdout = res.stdout;
+    } catch (err) {
+      stdout = err.stdout;
+    }
+    const report = JSON.parse(stdout);
+    assert.equal(report.ok, false);
+    assert.equal(report.summary.ghost_card_border_shadow, 1);
+    for (const rule of [
+      "outline_no_focus_visible",
+      "gradient_text",
+      "scale_zero_entry",
+      "z_index_magic",
+      "ghost_card_border_shadow",
+      "card_radius_over_16px",
+      "side_stripe_border",
+      "em_dash_in_source",
+      "scroll_listener",
+    ]) {
+      assert.ok(report.summary[rule] >= 1, `Expected rule ${rule} to fire`);
+    }
+  } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });

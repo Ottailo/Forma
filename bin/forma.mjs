@@ -24,6 +24,8 @@ const AUDIT_CHECK_IDS = [
   "mobile_touch_targets",
   "fonts_loaded",
   "reduced_motion_support",
+  "form_input_labels",
+  "nav_single_line_and_h1_scale",
 ];
 
 function parseArgs(argv) {
@@ -315,6 +317,24 @@ function evaluateDesktopPage() {
 
   const fontsLoaded = document.fonts ? document.fonts.status === "loaded" && document.fonts.size > 0 : false;
 
+  const unlabeledInputs = Array.from(document.querySelectorAll("input, textarea, select")).filter((el) => {
+    const type = (el.getAttribute("type") || "").toLowerCase();
+    if (["hidden", "submit", "button", "reset"].includes(type)) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return false;
+    if (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby")) return false;
+    if (el.closest("label")) return false;
+    const id = el.getAttribute("id");
+    if (id && document.querySelector(`label[for="${CSS.escape(id)}"]`)) return false;
+    return true;
+  }).length;
+
+  const wrappedNavLinks = Array.from(document.querySelectorAll("header nav a, nav a")).filter((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && el.getClientRects().length > 1;
+  }).length;
+  const h1FontSize = h1 ? parseFloat(getComputedStyle(h1).fontSize) || 0 : 0;
+
   return {
     overflowDesktop,
     brokenImages,
@@ -324,6 +344,7 @@ function evaluateDesktopPage() {
     emDashes,
     h1Count: h1s.length,
     h1Weight,
+    h1FontSize,
     trackedCapsEyebrows,
     contrastResults,
     heroAboveFold,
@@ -333,6 +354,8 @@ function evaluateDesktopPage() {
     hasFooter,
     hasReducedMotion,
     fontsLoaded,
+    unlabeledInputs,
+    wrappedNavLinks,
   };
 }
 
@@ -352,6 +375,8 @@ function buildAuditChecks(consoleErrors, pageErrors, desktopMetrics, mobileMetri
     { id: "mobile_touch_targets", pass: mobileMetrics.checkedTargets > 0 && mobileMetrics.smallTargets === 0, detail: mobileMetrics },
     { id: "fonts_loaded", pass: desktopMetrics.fontsLoaded, detail: { fontsLoaded: desktopMetrics.fontsLoaded } },
     { id: "reduced_motion_support", pass: desktopMetrics.hasReducedMotion, detail: { hasReducedMotion: desktopMetrics.hasReducedMotion } },
+    { id: "form_input_labels", pass: desktopMetrics.unlabeledInputs === 0, detail: { unlabeledInputs: desktopMetrics.unlabeledInputs } },
+    { id: "nav_single_line_and_h1_scale", pass: desktopMetrics.wrappedNavLinks === 0 && desktopMetrics.h1FontSize <= 96, detail: { wrappedNavLinks: desktopMetrics.wrappedNavLinks, h1FontSize: desktopMetrics.h1FontSize } },
   ];
 }
 
@@ -546,6 +571,36 @@ function scanCssAndJsxFile(filePath, rootDir) {
     if (/\bclass(?:Name)?\s*=\s*["'][^"']*\b(?:metric|stat|price|counter|timer|kpi)\b[^"']*["']/i.test(lineText) && !/\btabular-nums\b/.test(lineText)) {
       add("missing_tabular_nums", ln, "Numeric display class missing 'tabular-nums'.");
     }
+    if (/scale\(\s*0\s*\)|scale:\s*0(?:\s|;|,|\})|\bscale-0\b/i.test(lineText)) {
+      add("scale_zero_entry", ln, "Avoid scale(0) entry animations; start from >=0.95 with opacity.");
+    }
+    if (/addEventListener\s*\(\s*['"]scroll['"]/.test(lineText)) {
+      add("scroll_listener", ln, "Avoid main-thread 'scroll' listeners; use IntersectionObserver or scroll-timeline.");
+    }
+    if (/background-clip\s*:\s*text|-webkit-background-clip\s*:\s*text|\bbg-clip-text\b/i.test(lineText)) {
+      add("gradient_text", ln, "Banned AI-slop gradient text (background-clip: text / bg-clip-text).");
+    }
+    if (/repeating-linear-gradient\s*\(/i.test(lineText)) {
+      add("repeating_linear_gradient", ln, "Avoid repeating-linear-gradient decorative stripes.");
+    }
+    if (/<feTurbulence\b/i.test(lineText)) {
+      add("fe_turbulence", ln, "Avoid inline SVG <feTurbulence> noise filters.");
+    }
+    if (/cursor\s*:\s*url\s*\(/i.test(lineText)) {
+      add("cursor_url", ln, "Avoid custom cursor: url(...) overrides.");
+    }
+    if (/(?:border-(?:left|right)\s*:\s*(?:[2-9]|\d{2,})px|\bborder-[lr]-(?:2|4|8)\b)/i.test(lineText) && !/border-(?:top|bottom)/i.test(lineText)) {
+      add("side_stripe_border", ln, "Avoid thick left/right accent stripe borders on cards/callouts.");
+    }
+    if (/\bz-(?:index\s*:\s*999\d*|\[999\d*\])|\bzIndex\s*:\s*999\d*/.test(lineText)) {
+      add("z_index_magic", ln, "Avoid magic z-index 999/9999 values; use a small z-index token scale.");
+    }
+    if (/\u2014|&mdash;|&#8212;|&#x2014;/i.test(lineText) && ext !== ".js" && ext !== ".ts") {
+      add("em_dash_in_source", ln, "Em-dash (—) found in UI markup/styles; use plain punctuation.");
+    }
+    if (/(?:outline\s*:\s*(?:none|0(?:px)?)\b|\boutline-none\b|\boutline-hidden\b)/i.test(lineText) && !/:focus-visible|focus-visible:/i.test(raw)) {
+      add("outline_no_focus_visible", ln, "outline: none / outline-none used without any :focus-visible ring in file.");
+    }
   });
 
   // 2. CSS block-level checks (for .css/.scss or <style> blocks)
@@ -593,12 +648,24 @@ function scanCssAndJsxFile(filePath, rootDir) {
       const brMatch = body.match(/border-radius\s*:\s*(\d+(?:\.\d+)?)px/i);
       const padMatch = body.match(/padding\s*:\s*(\d+(?:\.\d+)?)px/i);
       if (brMatch) {
+        const radiusVal = Number(brMatch[1]);
+        if (/\.(?:card|panel|tile|modal|dialog)\b/i.test(selector) && radiusVal >= 20 && radiusVal <= 100) {
+          add("card_radius_over_16px", lineNum, `Card selector '${selector}' border-radius ${radiusVal}px exceeds 16px cap.`);
+        }
         radiusBySelector.push({
           selector,
-          radius: Number(brMatch[1]),
+          radius: radiusVal,
           padding: padMatch ? Number(padMatch[1]) : 0,
           line: lineNum,
         });
+      }
+
+      const hasThinBorder = /border(?:-width)?\s*:\s*1px\b/i.test(body);
+      const bigShadowMatch = body.match(
+        /box-shadow\s*:\s*(?:inset\s+)?-?\d+(?:\.\d+)?(?:px|rem|em)?\s+-?\d+(?:\.\d+)?(?:px|rem|em)?\s+(\d+(?:\.\d+)?)px/i
+      );
+      if (hasThinBorder && bigShadowMatch && Number(bigShadowMatch[1]) >= 16) {
+        add("ghost_card_border_shadow", lineNum, `Selector '${selector}' combines 1px border with heavy box-shadow (ghost-card slop).`);
       }
     }
 

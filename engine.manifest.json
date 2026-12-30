@@ -2,7 +2,7 @@
   "name": "Forma",
   "package": "@ottailo/forma",
   "version": "1.1.0",
-  "description": "Executable UI design engine with curated token presets, GPU-only motion primitives, static CSS/JSX scanner, token diffing, and 14-check Playwright anti-slop audit gate.",
+  "description": "Executable UI design engine with curated token presets, GPU-only motion primitives, static CSS/JSX scanner, token diffing, and 16-check Playwright anti-slop audit gate.",
   "personal_use": true,
   "runtime": "node",
   "entry": "bin/forma.mjs",
@@ -41,6 +41,12 @@
       "repo": "Repos/web-animation-skills",
       "url": "https://github.com/iart-ai/web-animation-skills.git",
       "sha": "4aeef54",
+      "license": "MIT"
+    },
+    {
+      "name": "design-taste",
+      "repo": "Repos/design-taste",
+      "sha": "3218793173ba67d88840296a45b0aec189d0a224",
       "license": "MIT"
     }
   ]

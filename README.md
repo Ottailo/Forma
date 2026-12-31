@@ -1,24 +1,28 @@
 # Forma
 
-UI token presets, GPU-only motion primitives, static CSS checks, and Playwright browser audit CLI.
+UI design system, GPU-only motion primitives, Playwright MCP, static anti-slop scanner, and 16-check browser audit studio (`bin/forma.mjs`).
 
-## What It Does
-
-* `list`: Lists available CSS token presets, motion helpers, and automated audit checks.
-* `preset`: Exports curated neutral/ink CSS token ramps (`editorial-paper`, `obsidian-instrument`, `swiss-grid`, `quiet-studio`) with `prefers-reduced-motion` support.
-* `scaffold`: Copies `motion-primitives.js` (ease-out curves, snappy springs, eased gradients, popover transform origins) into a target project.
-* `check-css`: Scans CSS/JSX/HTML source files for `transition: all`, layout-property animations, `animate-pulse`, `scale(0)`, `scroll` listeners, `background-clip: text`, unringed `outline: none`, side-stripe borders, ghost-card shadows, missing `tabular-nums`, and heavy heading weights.
-* `tokens-diff`: Compares CSS custom property changes across two stylesheets.
-* `audit`: Launches headless Chromium via Playwright across desktop (`1440x900`) and mobile (`390x844`) viewports, captures screenshots, and scores 16 layout, contrast, input-label, nav-wrap, landmark, touch-target, and anti-slop checks.
-
-## Usage
+## Quickstart
 
 ```bash
-node bin/forma.mjs list
-node bin/forma.mjs preset editorial-paper --out ./src/styles/tokens.css
-node bin/forma.mjs check-css ./src
-node bin/forma.mjs audit http://127.0.0.1:5173 --out-dir ./tests/screenshots/audit
+node setup/install.mjs --check
+node setup/install.mjs core
 ```
+
+## Install Profiles
+
+| Profile | What it configures / installs | Hardware |
+| --- | --- | --- |
+| `core` | Forma presets, motion primitives & static CSS/JSX scanner | CPU |
+| `playwright` | Playwright + Chromium for live 16-check audit | CPU |
+| `a11y` | Optional axe-core / Lighthouse notes | CPU |
+| `all` | Runs `core`, `playwright`, `a11y` | CPU |
+
+## Deterministic Gates
+
+* `check-css`: Flags `transition: all`, layout-property animations, `animate-pulse`, missing `tabular-nums`, unnested radii, and `>600` heading weights.
+* `audit <url>`: Runs the 16-check Playwright runtime audit.
+* `tokens-diff`: Compares CSS token files cleanly.
 
 ## Tests
 

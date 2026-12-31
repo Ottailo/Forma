@@ -1,8 +1,5 @@
-﻿__pycache__/
-*.pyc
-node_modules/
-.pytest_cache/
-dist/
-build/
-.env
-
+﻿node_modules/
+out/
+tmp/
+renders/
+.DS_Store

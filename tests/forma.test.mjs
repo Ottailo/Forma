@@ -144,7 +144,7 @@ test("audit distinguishes sloppy HTML from clean HTML", async () => {
       <p>Real production systems in finance and automation.</p>
       <a href="#work" class="cta">Explore work</a>
     </main>
-    <footer><p>Samuel Ottailobhegbe</p></footer>
+    <footer><p>Jane Doe</p></footer>
   </body></html>`;
 
   const server = http.createServer((req, res) => {
@@ -222,4 +222,14 @@ test("forma check-css catches design-taste anti-slop rules (scale-0, gradient-te
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test("setup/install.mjs --check --json reports Forma profiles", () => {
+  const rootDir = path.resolve(__dirname, "..");
+  const out = execFileSync(process.execPath, [path.join(rootDir, "setup", "install.mjs"), "--check", "--json"], {
+    encoding: "utf8",
+  });
+  const payload = JSON.parse(out);
+  assert.equal(payload.studio, "Forma");
+  assert.ok(payload.profiles.includes("core"));
 });

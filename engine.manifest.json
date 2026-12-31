@@ -1,8 +1,10 @@
 {
   "name": "Forma",
   "package": "@ottailo/forma",
-  "version": "1.1.0",
-  "description": "Executable UI design engine with curated token presets, GPU-only motion primitives, static CSS/JSX scanner, token diffing, and 16-check Playwright anti-slop audit gate.",
+  "version": "2.0.0",
+  "studioTier": "build",
+  "maxSourceFiles": 45,
+  "description": "UI design system, GPU-only motion primitives, Playwright MCP, static anti-slop CSS/JSX scanner, token diffing, and 16-check browser audit studio.",
   "personal_use": true,
   "runtime": "node",
   "entry": "bin/forma.mjs",

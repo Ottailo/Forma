@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["@playwright/mcp@latest"]
+    }
+  },
+  "_notes": [
+    "Provides live browser DOM, console, and screenshot inspection via Playwright MCP (Apache-2.0)."
+  ]
+}
